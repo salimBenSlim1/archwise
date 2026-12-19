@@ -473,6 +473,7 @@ export default function Workbench() {
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [advisorText, setAdvisorText] = useState("");
+  const [advisorNotice, setAdvisorNotice] = useState("");
   const [advisorError, setAdvisorError] = useState("");
   const [advisorLoading, setAdvisorLoading] = useState(false);
   const importInput = useRef<HTMLInputElement>(null);
@@ -726,6 +727,7 @@ export default function Workbench() {
     setTraffic(defaultTrafficProfile);
     setSelectedId(null);
     setAdvisorText("");
+    setAdvisorNotice("");
     setAdvisorError("");
     setToast("Sample architecture restored.");
   }
@@ -734,6 +736,7 @@ export default function Workbench() {
     setAdvisorLoading(true);
     setAdvisorError("");
     setAdvisorText("");
+    setAdvisorNotice("");
     try {
       const response = await fetch("/api/advisor", {
         method: "POST",
@@ -756,7 +759,7 @@ export default function Workbench() {
           })),
         }),
       });
-      const body: { advice?: string; error?: string } = await response.json();
+      const body: { advice?: string; error?: string; notice?: string } = await response.json();
       if (!response.ok) {
         throw new Error(body.error ?? "The architecture advisor request failed.");
       }
@@ -764,6 +767,7 @@ export default function Workbench() {
         throw new Error("The architecture advisor returned an empty response.");
       }
       setAdvisorText(body.advice);
+      setAdvisorNotice(body.notice ?? "");
     } catch (error) {
       setAdvisorError(
         error instanceof Error ? error.message : "The architecture advisor could not respond.",
@@ -1189,19 +1193,22 @@ export default function Workbench() {
                       <button onClick={askAdvisor}>Try again <ArrowRight size={13} /></button>
                     </div>
                   ) : advisorItems.length > 0 ? (
-                    <div className="review-points">
-                      {advisorItems.map((item, index) => (
-                        <article className="review-point" key={`${index}-${item}`}>
-                          <span className={`review-point-number${index === 1 ? " bottleneck-number" : ""}`}>
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <div>
-                            <span>{["RPS explained", "Limiting tier", "Scale timing", "Recommendation 1", "Recommendation 2"][index] ?? "Insight"}</span>
-                            <p>{item}</p>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
+                    <>
+                      {advisorNotice && <p className="review-notice" role="status">{advisorNotice}</p>}
+                      <div className="review-points">
+                        {advisorItems.map((item, index) => (
+                          <article className="review-point" key={`${index}-${item}`}>
+                            <span className={`review-point-number${index === 1 ? " bottleneck-number" : ""}`}>
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <div>
+                              <span>{["RPS explained", "Limiting tier", "Scale timing", "Recommendation 1", "Recommendation 2"][index] ?? "Insight"}</span>
+                              <p>{item}</p>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    </>
                   ) : (
                     <div className="review-empty-state">
                       <div className="review-empty-icon"><Activity size={19} /></div>

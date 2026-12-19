@@ -116,7 +116,7 @@ The model uses configured API and database resources, read replicas, and cache h
 
 The current estimator does not yet simulate every component or trace requests through the full connected topology. Components such as queues, CDN, and object storage are useful for documenting a design, but should not be interpreted as fully modeled performance behavior.
 
-The advisor uses the simulator's 75% utilization watch point as a planning signal for when to begin load testing and prepare scaling options. This is not a universal production threshold or an automatic scaling rule; use sustained measurements, service-level objectives, and representative load tests to decide when to scale.
+The advisor uses the simulator's 75% utilization watch point as a planning signal for when to begin load testing and prepare scaling options. This is not a universal production threshold or an automatic scaling rule; use sustained measurements, service-level objectives, and representative load tests to decide when to scale. If AI suggestions include unsupported estimates or conflict with the modeled scale state, Archwise explicitly shows rule-based recommendations instead.
 
 ## Tech stack
 

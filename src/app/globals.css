@@ -386,6 +386,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .review-point > div { min-width: 0; }
 .review-point > div > span { display: block; margin: 1px 0 5px; color: #8e87bf; font-size: 8px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
 .review-point p { margin: 0; color: #566174; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.review-notice { margin: 10px 0 0; padding: 9px 11px; border: 1px solid #f0dfb8; border-radius: 7px; background: #fffaf0; color: #8c6b2f; font-size: 10px; line-height: 1.5; }
 .review-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 11px; padding: 12px; border: 1px solid #f0dddd; border-radius: 7px; background: #fff; }
 .review-error p { margin: 0; color: #ae575b; font-size: 10px; line-height: 1.5; }
 .review-error button { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid #efdada; border-radius: 5px; background: #fffafa; color: #a84f56; cursor: pointer; font-size: 9px; font-weight: 620; }
