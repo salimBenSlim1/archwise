@@ -138,7 +138,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .nav-item:hover { background: #f7f7fa; }
 .nav-item.active { background: #f2f0ff; color: #5e4dce; font-weight: 650; }
 .nav-item.active > svg { color: #6758d8; }
-.nav-shortcut { color: #aaafba; font-size: 10px; }
 .muted-nav { color: #8e97a6; }
 .coming-soon { color: #a3aaba; font-size: 8px; font-weight: 750; letter-spacing: .45px; }
 .sidebar-divider { height: 1px; margin: 20px 4px 20px; background: #eef0f3; }

@@ -22,13 +22,15 @@ The advisor sends the current topology and simulation summary to Groq from a ser
 
 For Vercel, add those values in **Project Settings → Environment Variables**. Do not commit `.env.local` or put the key in a `NEXT_PUBLIC_` variable. Render is not needed for this version; add a database or separate service later if accounts, shared projects, or background processing become product requirements.
 
+The advisor validates and limits incoming architecture data and applies a best-effort per-instance rate limit. For a larger public launch, configure Vercel Firewall or a shared rate limiter.
+
 ## Capacity model v0.1
 
 The simulator calculates peak request rate as:
 
 `concurrent users × requests per user per minute ÷ 60`
 
-Its illustrative limits are 80 application RPS per API vCPU, 220 database reads per vCPU per second, and 90 database writes per vCPU per second. Read replicas increase modeled read capacity, and an included cache reduces modeled database reads by the configured hit rate. The estimate is limited by the smallest modeled tier.
+Its illustrative limits are 80 application RPS per API vCPU, 220 database reads per vCPU per second, and 90 database writes per vCPU per second. Database instances scale modeled read and write capacity, read replicas add read capacity, and an included cache reduces modeled database reads by the configured hit rate. The estimate is limited by the smallest modeled tier.
 
 These are explicit starting assumptions, not vendor benchmarks or production guarantees. The model does not yet account for request-specific CPU time, memory pressure, network limits, queue drain rates, database connection pools, or multi-region behavior. Validate a real system with measurements and load tests.
 

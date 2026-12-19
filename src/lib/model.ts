@@ -286,7 +286,8 @@ export function simulateCapacity(
   const databaseReadCapacityQps = databaseNodes.reduce(
     (total, node) =>
       total +
-      node.data.vcpu *
+      node.data.instances *
+        node.data.vcpu *
         DATABASE_READ_QPS_PER_VCPU *
         (1 + Math.max(0, node.data.readReplicas)),
     0,
@@ -329,7 +330,7 @@ export function simulateCapacity(
   } else if (apiCapacityRps === 0) {
     bottleneck = "API cluster";
   } else if (databaseNodes.length === 0) {
-    bottleneck = "Database not modeled";
+    bottleneck = "API cluster (database not modeled)";
   }
 
   return {

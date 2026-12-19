@@ -21,7 +21,6 @@ import {
   Activity,
   ArrowDownToLine,
   ArrowRight,
-  Boxes,
   BrainCircuit,
   Check,
   ChevronDown,
@@ -319,20 +318,141 @@ function formatNumber(value: number, maximumFractionDigits = 0) {
   );
 }
 
-function isProjectSnapshot(value: unknown): value is ProjectSnapshot {
-  if (!value || typeof value !== "object") return false;
-  const snapshot = value as Partial<ProjectSnapshot>;
+const COMPONENT_KIND_SET = new Set<string>([
+  "users",
+  "cdn",
+  "load-balancer",
+  "api",
+  "cache",
+  "database",
+  "queue",
+  "object-storage",
+]);
+const MAX_IMPORT_ITEMS = 200;
+const MAX_IMPORT_BYTES = 1_000_000;
+const MAX_IMPORT_TEXT_LENGTH = 500;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isBoundedText(
+  value: unknown,
+  maximumLength = MAX_IMPORT_TEXT_LENGTH,
+): value is string {
+  return typeof value === "string" && value.length <= maximumLength;
+}
+
+function isIntegerBetween(value: unknown, minimum: number, maximum: number) {
   return (
-    snapshot.version === 1 &&
-    Array.isArray(snapshot.architectureNodes) &&
-    Array.isArray(snapshot.architectureEdges) &&
-    Array.isArray(snapshot.entityNodes) &&
-    Array.isArray(snapshot.entityEdges) &&
-    !!snapshot.traffic &&
-    typeof snapshot.traffic.peakConcurrentUsers === "number" &&
-    typeof snapshot.traffic.requestsPerUserMinute === "number" &&
-    typeof snapshot.traffic.readRatio === "number" &&
-    typeof snapshot.traffic.cacheHitRatio === "number"
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= minimum &&
+    value <= maximum
+  );
+}
+
+function isPosition(value: unknown) {
+  return (
+    isRecord(value) &&
+    isFiniteNumber(value.x) &&
+    isFiniteNumber(value.y) &&
+    Math.abs(value.x) <= 1_000_000 &&
+    Math.abs(value.y) <= 1_000_000
+  );
+}
+
+function isArchitectureNode(value: unknown): value is ArchitectureNode {
+  if (!isRecord(value) || !isRecord(value.data)) return false;
+  const data = value.data;
+  return (
+    isBoundedText(value.id, 100) &&
+    value.id.length > 0 &&
+    value.type === "component" &&
+    isPosition(value.position) &&
+    isBoundedText(data.label) &&
+    isBoundedText(data.subtitle) &&
+    typeof data.kind === "string" &&
+    COMPONENT_KIND_SET.has(data.kind) &&
+    isIntegerBetween(data.instances, 1, 10_000) &&
+    isFiniteNumber(data.vcpu) &&
+    data.vcpu > 0 &&
+    data.vcpu <= 1_024 &&
+    isFiniteNumber(data.memoryGb) &&
+    data.memoryGb > 0 &&
+    data.memoryGb <= 1_000_000 &&
+    isIntegerBetween(data.readReplicas, 0, 10_000)
+  );
+}
+
+function isEntityNode(value: unknown): value is EntityNode {
+  if (!isRecord(value) || !isRecord(value.data)) return false;
+  const data = value.data;
+  return (
+    isBoundedText(value.id, 100) &&
+    value.id.length > 0 &&
+    value.type === "entity" &&
+    isPosition(value.position) &&
+    isBoundedText(data.name, 100) &&
+    isBoundedText(data.note) &&
+    Array.isArray(data.fields) &&
+    data.fields.length <= 100 &&
+    data.fields.every((field) => isBoundedText(field, 200))
+  );
+}
+
+function isEdgeList(value: unknown) {
+  return (
+    Array.isArray(value) &&
+    value.length <= MAX_IMPORT_ITEMS &&
+    value.every(
+      (edge) =>
+        isRecord(edge) &&
+        isBoundedText(edge.id, 100) &&
+        edge.id.length > 0 &&
+        isBoundedText(edge.source, 100) &&
+        edge.source.length > 0 &&
+        isBoundedText(edge.target, 100) &&
+        edge.target.length > 0,
+    )
+  );
+}
+
+function isTrafficProfile(value: unknown): value is TrafficProfile {
+  return (
+    isRecord(value) &&
+    isFiniteNumber(value.peakConcurrentUsers) &&
+    value.peakConcurrentUsers >= 0 &&
+    value.peakConcurrentUsers <= 1_000_000_000 &&
+    isFiniteNumber(value.requestsPerUserMinute) &&
+    value.requestsPerUserMinute >= 0 &&
+    value.requestsPerUserMinute <= 10_000 &&
+    isFiniteNumber(value.readRatio) &&
+    value.readRatio >= 0 &&
+    value.readRatio <= 100 &&
+    isFiniteNumber(value.cacheHitRatio) &&
+    value.cacheHitRatio >= 0 &&
+    value.cacheHitRatio <= 100
+  );
+}
+
+function isProjectSnapshot(value: unknown): value is ProjectSnapshot {
+  return (
+    isRecord(value) &&
+    value.version === 1 &&
+    Array.isArray(value.architectureNodes) &&
+    value.architectureNodes.length <= MAX_IMPORT_ITEMS &&
+    value.architectureNodes.every(isArchitectureNode) &&
+    isEdgeList(value.architectureEdges) &&
+    Array.isArray(value.entityNodes) &&
+    value.entityNodes.length <= MAX_IMPORT_ITEMS &&
+    value.entityNodes.every(isEntityNode) &&
+    isEdgeList(value.entityEdges) &&
+    isTrafficProfile(value.traffic)
   );
 }
 
@@ -426,7 +546,7 @@ export default function Workbench() {
         console.error("Could not save the architecture project in this browser.", error);
         setSaveState("unavailable");
       }
-    }, 0);
+    }, 400);
     return () => window.clearTimeout(timer);
   }, [
     architectureEdges,
@@ -565,6 +685,11 @@ export default function Workbench() {
   function importProject(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      setToast("That file is too large to be a project export.");
+      event.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -676,7 +801,7 @@ export default function Workbench() {
           <div className="workspace-avatar">S</div>
           <div className="workspace-copy">
             <strong>Studio workspace</strong>
-            <span>Personal plan</span>
+            <span>Local workspace</span>
           </div>
           <ChevronDown size={15} />
         </div>
@@ -689,7 +814,6 @@ export default function Workbench() {
           >
             <Layers3 size={16} />
             <span>Architecture</span>
-            <span className="nav-shortcut">1</span>
           </button>
           <button
             className={`nav-item${tab === "data-model" ? " active" : ""}`}
@@ -697,7 +821,6 @@ export default function Workbench() {
           >
             <Database size={16} />
             <span>Data model</span>
-            <span className="nav-shortcut">2</span>
           </button>
           <button className="nav-item muted-nav" onClick={() => setToast("Scenario comparison is coming soon.")}>
             <Activity size={16} />
