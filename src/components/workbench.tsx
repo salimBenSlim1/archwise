@@ -1196,7 +1196,7 @@ export default function Workbench() {
                             {String(index + 1).padStart(2, "0")}
                           </span>
                           <div>
-                            <span>{["Traffic outlook", "Limiting tier", "Scale option", "Next step"][index] ?? "Insight"}</span>
+                            <span>{["RPS explained", "Limiting tier", "Scale timing", "Recommendation 1", "Recommendation 2"][index] ?? "Insight"}</span>
                             <p>{item}</p>
                           </div>
                         </article>

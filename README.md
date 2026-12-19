@@ -30,7 +30,7 @@ The project is local-first: you can use the canvases and simulator without creat
 - **Data model canvas** — sketch entities and their relationships separately from your infrastructure design.
 - **Workload controls** — experiment with concurrent users, requests per user per minute, read/write mix, and cache hit ratio.
 - **Live capacity estimates** — see estimated incoming traffic, modeled tier capacity, utilization, and the current bottleneck.
-- **AI architecture advisor** — optionally send your design and simulation summary to Groq for suggestions and trade-off analysis.
+- **AI architecture advisor** — optionally send your design and simulation summary to Groq for plain-language RPS explanations, scale timing, and prioritized recommendations.
 - **Import and export** — export a project as JSON and import it later or share it with someone else.
 - **Local persistence** — projects are saved in your browser's local storage.
 
@@ -115,6 +115,8 @@ The model uses configured API and database resources, read replicas, and cache h
 **Important:** these values are starting assumptions, not benchmark results, vendor guarantees, or production capacity predictions. Real throughput depends on application code, query complexity, data size, hardware, network, connection pools, workload shape, and many other factors. Use load tests and production measurements before making infrastructure decisions.
 
 The current estimator does not yet simulate every component or trace requests through the full connected topology. Components such as queues, CDN, and object storage are useful for documenting a design, but should not be interpreted as fully modeled performance behavior.
+
+The advisor uses the simulator's 75% utilization watch point as a planning signal for when to begin load testing and prepare scaling options. This is not a universal production threshold or an automatic scaling rule; use sustained measurements, service-level objectives, and representative load tests to decide when to scale.
 
 ## Tech stack
 
