@@ -71,10 +71,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   width: 31px;
   height: 31px;
   place-items: center;
-  color: #fff;
-  background: linear-gradient(145deg, #8272ef, #5c4bc9);
+  overflow: hidden;
+  background: #f1f8fb;
+  border: 1px solid #e6f0f4;
   border-radius: 9px;
-  box-shadow: 0 3px 8px rgba(100, 82, 214, .18);
 }
 .brand-period { color: #6858dc; }
 .brand-badge {
