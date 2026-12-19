@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Archwise Architecture Workbench
 
-## Getting Started
+A local-first system design workbench for sketching service topologies, editing a relational data model, and exploring assumption-based capacity estimates.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Projects are saved in this browser's local storage; use **Export** to back up or move a project as JSON. No database or credentials are required for the canvas and simulator.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## AI architecture advisor (optional)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The advisor sends the current topology and simulation summary to Groq from a server-side route. The Groq secret is never exposed to browser code.
 
-## Learn More
+1. Copy `.env.example` to `.env.local`.
+2. Set `GROQ_API_KEY` to a Groq API key.
+3. Optionally set `GROQ_MODEL` to a model available to your Groq account. The default is `openai/gpt-oss-20b`.
+4. Restart the development server.
 
-To learn more about Next.js, take a look at the following resources:
+For Vercel, add those values in **Project Settings → Environment Variables**. Do not commit `.env.local` or put the key in a `NEXT_PUBLIC_` variable. Render is not needed for this version; add a database or separate service later if accounts, shared projects, or background processing become product requirements.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Capacity model v0.1
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The simulator calculates peak request rate as:
 
-## Deploy on Vercel
+`concurrent users × requests per user per minute ÷ 60`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Its illustrative limits are 80 application RPS per API vCPU, 220 database reads per vCPU per second, and 90 database writes per vCPU per second. Read replicas increase modeled read capacity, and an included cache reduces modeled database reads by the configured hit rate. The estimate is limited by the smallest modeled tier.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+These are explicit starting assumptions, not vendor benchmarks or production guarantees. The model does not yet account for request-specific CPU time, memory pressure, network limits, queue drain rates, database connection pools, or multi-region behavior. Validate a real system with measurements and load tests.
+
+## Checks
+
+```bash
+npm run lint
+npm run build
+```
