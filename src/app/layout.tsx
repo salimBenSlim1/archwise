@@ -16,6 +16,12 @@ export const metadata: Metadata = {
   title: "Archwise — Architecture Workbench",
   description:
     "Design system architecture, model data, and explore transparent capacity estimates.",
+  applicationName: "Archwise",
+  icons: {
+    icon: "/archwise-mark.svg",
+    shortcut: "/archwise-mark.svg",
+    apple: "/archwise-mark.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
