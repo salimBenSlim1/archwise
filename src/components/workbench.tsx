@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   addEdge,
   Background,
@@ -660,7 +661,7 @@ export default function Workbench() {
     <main className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="#" aria-label="Archwise home">
-          <span className="brand-mark"><Boxes size={19} strokeWidth={2.2} /></span>
+          <span className="brand-mark"><Image src="/archwise-mark.svg" alt="" width={31} height={31} priority /></span>
           <span>archwise<span className="brand-period">.</span></span>
           <span className="brand-badge">BETA</span>
         </a>
