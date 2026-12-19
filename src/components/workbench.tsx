@@ -648,12 +648,6 @@ export default function Workbench() {
     }
   }
 
-  const statusLabel =
-    results.status === "overloaded"
-      ? "Over capacity"
-      : results.status === "watch"
-        ? "Near capacity"
-        : "Within capacity";
   const bottleneckLabel = results.bottleneck;
   const selectedEntity = selectedEntityNode?.data;
 
@@ -661,8 +655,20 @@ export default function Workbench() {
     <main className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="#" aria-label="Archwise home">
-          <span className="brand-mark"><Image src="/archwise-mark.svg" alt="" width={31} height={31} priority /></span>
-          <span>archwise<span className="brand-period">.</span></span>
+          <Image
+            className="brand-logo-full"
+            src="/archwise-logo.svg"
+            alt=""
+            width={152}
+            height={36}
+          />
+          <Image
+            className="brand-logo-mark"
+            src="/archwise-mark.svg"
+            alt=""
+            width={31}
+            height={31}
+          />
           <span className="brand-badge">BETA</span>
         </a>
 
@@ -908,42 +914,6 @@ export default function Workbench() {
 
                   <div className="inspector-divider" />
 
-                  <div className="inspector-section results-section">
-                    <SectionTitle eyebrow="CAPACITY ESTIMATE" title="System outlook" icon={<GaugeIcon />} />
-                    <div className={`status-banner status-${results.status}`}>
-                      <span className="status-indicator" />
-                      <span>{statusLabel}</span>
-                      <strong>{Number.isFinite(results.utilization) ? `${formatNumber(results.utilization * 100, 0)}% load` : "∞ load"}</strong>
-                    </div>
-                    <div className="result-cards">
-                      <div className="result-card result-card-primary">
-                        <div className="result-card-top"><span>Peak demand</span><Zap size={14} /></div>
-                        <div className="result-value">{formatNumber(results.incomingRps)} <small>RPS</small></div>
-                        <div className="result-detail">~{formatNumber(traffic.peakConcurrentUsers)} concurrent users</div>
-                      </div>
-                      <div className="result-card">
-                        <div className="result-card-top"><span>Estimated ceiling</span><Activity size={14} /></div>
-                        <div className="result-value">{formatNumber(results.systemCapacityRps)} <small>RPS</small></div>
-                        <div className="result-detail">~{formatNumber(results.supportedConcurrentUsers)} concurrent users</div>
-                      </div>
-                    </div>
-                    <div className="bottleneck-row">
-                      <span className="bottleneck-label"><span className="bottleneck-dot" /> Likely bottleneck</span>
-                      <strong>{bottleneckLabel}</strong>
-                    </div>
-                    <div className="capacity-breakdown">
-                      <div><span>Application tier</span><strong>{formatNumber(results.apiCapacityRps)} <small>RPS</small></strong></div>
-                      <div><span>Database read capacity</span><strong>{formatNumber(results.databaseReadCapacityQps)} <small>QPS</small></strong></div>
-                      <div><span>Database write capacity</span><strong>{formatNumber(results.databaseWriteCapacityQps)} <small>QPS</small></strong></div>
-                    </div>
-                    <div className="assumption-note">
-                      <strong>Assumptions</strong>
-                      <span>80 app RPS / vCPU · 220 DB reads / vCPU · 90 DB writes / vCPU. Cache reduces reads only.</span>
-                    </div>
-                  </div>
-
-                  <div className="inspector-divider" />
-
                   <div className="inspector-section component-inspector">
                     <SectionTitle
                       eyebrow="CONFIGURATION"
@@ -1143,6 +1113,3 @@ export default function Workbench() {
   );
 }
 
-function GaugeIcon() {
-  return <Activity size={16} />;
-}
