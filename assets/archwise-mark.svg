@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">Archwise mark</title>
+  <g fill="none" stroke="#111D38" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 206 128 48 208 206"/>
+    <path d="M48 206 128 166 208 206"/>
+    <path d="M128 48V166"/>
+    <path d="M48 206V222M208 206V222"/>
+  </g>
+  <circle cx="128" cy="48" r="17" fill="#16CFE0"/>
+  <circle cx="48" cy="206" r="17" fill="#16CFE0"/>
+  <circle cx="208" cy="206" r="17" fill="#16CFE0"/>
+  <circle cx="128" cy="166" r="16" fill="#FFB547"/>
+</svg>
